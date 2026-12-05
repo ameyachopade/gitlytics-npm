@@ -1,6 +1,6 @@
 {
   "name": "@gitlytics/cli",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Zero-dependency Git Intelligence CLI, pure-Git local analyzer, JS/TS SDK, dual-mode MCP server, and local dashboard for Gitlytics",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",

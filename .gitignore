@@ -2,3 +2,6 @@ node_modules/
 *.tgz
 .env
 data/
+
+# Local AI coding agent instructions
+AGENTS.md
