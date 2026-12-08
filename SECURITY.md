@@ -6,14 +6,14 @@ This package is part of the **Gitlytics Ecosystem**. Security issues in any Gitl
 
 | Version | Supported |
 | :--- | :--- |
-| `0.9.x` (latest) | Yes |
-| `< 0.9.0` | No |
+| `0.12.x` (latest) | Yes |
+| `< 0.12.0` | No |
 
 ## Security Controls in `@gitlytics/cli`
 
 - **Loopback Default & Non-Loopback Gate**: `gitlytics dashboard` binds to `127.0.0.1` by default and refuses non-loopback hosts unless `--public-bind` is explicitly passed.
 - **Env-Var-Only MCP Tokens**: `gitlytics mcp --mode local` never accepts raw GitHub tokens in tool schemas (preventing secrets in AI chat logs); live GitHub calls read `GITLYTICS_TOKEN` / `GITHUB_TOKEN` strictly from `process.env`.
-- **Path Containment & Formula Escaping**: CSV vault queries enforce strict path containment under `--data-dir` (blocking `..` traversal), CSV writes escape leading formula characters (`=`, `+`, `-`, `@`), and JSON exports strip private repositories by default (`exportPublicOnly: true`).
+- **Path Containment & Formula Escaping**: CSV vault queries enforce strict path containment under `--data-dir` (blocking `..` traversal), pure-Git `analyze` runs `git` via `execFileSync` (never a shell) while rejecting option-like paths and enforcing `allowedRoot` containment for HTTP/MCP callers, CSV writes escape leading formula characters (`=`, `+`, `-`, `@`), and JSON exports strip private repositories by default (`exportPublicOnly: true`).
 - **Zero Third-Party Dependencies**: Reduces supply-chain attack surface to Node.js built-ins only.
 
 ## Reporting a Vulnerability

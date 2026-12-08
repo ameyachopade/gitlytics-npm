@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Gitlytics CLI (Node 18+, zero dependencies).
- * Subcommands: fetch, sync, stars, mcp, dashboard
+ * Subcommands: analyze, fetch, sync, stars, mcp, dashboard
  */
 
 import fs from "node:fs";

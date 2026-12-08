@@ -136,6 +136,30 @@ export interface DashboardOptions {
   publicBind?: boolean;
 }
 
+export interface AnalyzeLocalRepoOptions {
+  repoPath?: string;
+  days?: number;
+  maxHotspots?: number;
+  allowedRoot?: string | null;
+}
+
+export interface LocalRepoAnalysisReport {
+  path: string;
+  repo_name: string;
+  branch: string;
+  days: number;
+  total_commits: number;
+  active_authors: number;
+  bus_factor: number;
+  commits_per_week: number;
+  top_authors: Array<{ author: string; commits: number; share_pct: number }>;
+  hotspots: Array<{ file: string; touches: number }>;
+  weekly_commits: Array<{ week: string; commits: number }>;
+  agent_prompt: string;
+}
+
+export function analyzeLocalRepo(options?: AnalyzeLocalRepoOptions): LocalRepoAnalysisReport;
+
 export function fetchTraffic(
   options?: FetchTrafficOptions,
 ): Promise<{ records?: TrafficRecord[]; repositories?: RepoTrafficSummary[]; privateRepos: Set<string> }>;

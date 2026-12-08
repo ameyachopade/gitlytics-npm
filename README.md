@@ -48,6 +48,9 @@ npm install @gitlytics/cli
 
 ```bash
 # Or run directly without installing via npx
+npx @gitlytics/cli analyze . --days 90
+
+# Fetch 14-day GitHub traffic summary or table
 npx @gitlytics/cli fetch --repo-name owner/repo --print-table
 
 # Sync into monthly 22-column CSV vaults (interchangeable with Python gitlytics)
@@ -66,15 +69,16 @@ npx @gitlytics/cli dashboard --data-dir ./data --port 8000
 # Cloud MCP bridge (10 canonical tools + 4 MCP Apps via https://api.gitlytics.dev/mcp)
 npx -y @gitlytics/cli mcp --mode cloud
 
-# Local offline CSV vault MCP server (5 local tools, env-var token only)
+# Local offline CSV vault & pure-Git MCP server (6 local tools, env-var token only)
 npx -y @gitlytics/cli mcp --mode local --data-dir ./data
 ```
 
 ## JavaScript / TypeScript SDK
 
 ```ts
-import { fetchTraffic, sync, fetchStarHistory, queryCsvVault, buildWidgetEmbed } from "@gitlytics/cli";
+import { analyzeLocalRepo, fetchTraffic, sync, fetchStarHistory, queryCsvVault, buildWidgetEmbed } from "@gitlytics/cli";
 
+const localAudit = analyzeLocalRepo({ repoPath: ".", days: 90 });
 const result = await sync({ dataDir: "./data", outputMode: "monthly" });
 const vault = queryCsvVault({ dataDir: "./data", days: 90 });
 const badge = buildWidgetEmbed({ kind: "tech_badge", slug: "typescript", style: "icon_label" });

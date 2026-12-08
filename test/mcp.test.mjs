@@ -22,7 +22,8 @@ test("cloud MCP bridge forwards JSON-RPC and respects optional API key", async (
   assert.deepEqual(JSON.parse(out), { jsonrpc: "2.0", id: 1, result: { ok: true } });
 });
 
-test("local MCP server exposes 5 token-free tools, reads CSV vault, and blocks path traversal", async () => {
+test("local MCP server exposes 6 token-free tools, reads CSV vault, and blocks path traversal", async () => {
+  assert.equal(LOCAL_TOOLS.length, 6);
   // Security invariant: no tool schema may accept a raw token parameter
   for (const tool of LOCAL_TOOLS) {
     assert.equal("token" in (tool.inputSchema.properties || {}), false, `${tool.name} must not accept token`);

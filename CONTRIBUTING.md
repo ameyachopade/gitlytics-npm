@@ -1,6 +1,6 @@
 # Contributing to `@gitlytics/cli`
 
-Thank you for contributing to the **Gitlytics Ecosystem**. This package provides the zero-dependency Node.js CLI (`fetch`, `sync`, `stars`, `mcp`, `dashboard`), JavaScript/TypeScript SDK, and dual-mode MCP server (`@gitlytics/cli`).
+Thank you for contributing to the **Gitlytics Ecosystem**. This package provides the zero-dependency Node.js CLI (`analyze`, `fetch`, `sync`, `stars`, `mcp`, `dashboard`), JavaScript/TypeScript SDK, and dual-mode MCP server (`@gitlytics/cli`).
 
 ## Getting Started
 
