@@ -43,3 +43,32 @@ test("analyzeLocalRepo rejects git option injection and traversal outside allowe
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("analyzeLocalRepo computes temporal_coupling for co-changed files", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "gitlytics-coupling-"));
+  const repoDir = path.join(tmp, "coupled-repo");
+  fs.mkdirSync(repoDir);
+  try {
+    execFileSync("git", ["init", repoDir], { stdio: "ignore" });
+    execFileSync("git", ["-C", repoDir, "config", "user.name", "Bob"], { stdio: "ignore" });
+    execFileSync("git", ["-C", repoDir, "config", "user.email", "bob@example.com"], { stdio: "ignore" });
+
+    for (let i = 1; i <= 2; i += 1) {
+      fs.writeFileSync(path.join(repoDir, "api.js"), `export const v = ${i};\n`);
+      fs.writeFileSync(path.join(repoDir, "schema.js"), `export const s = ${i};\n`);
+      execFileSync("git", ["-C", repoDir, "add", "api.js", "schema.js"], { stdio: "ignore" });
+      execFileSync("git", ["-C", repoDir, "commit", "-m", `sync ${i}`], { stdio: "ignore" });
+    }
+
+    const report = analyzeLocalRepo({ repoPath: repoDir, days: 30 });
+    assert.equal(report.temporal_coupling.length, 1);
+    assert.deepEqual(report.temporal_coupling[0], {
+      file_a: "api.js",
+      file_b: "schema.js",
+      shared_commits: 2,
+      coupling_ratio: 1,
+    });
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

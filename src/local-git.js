@@ -84,6 +84,39 @@ function isWithinRoot(candidate, root) {
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
+function computeTemporalCoupling(commitFileSets, fileCounts, { minShared = 2, maxFilesPerCommit = 20, limit = 10 } = {}) {
+  const pairCounts = new Map();
+  for (const files of commitFileSets) {
+    if (files.length < 2 || files.length > maxFilesPerCommit) continue;
+    const sorted = [...files].sort();
+    for (let i = 0; i < sorted.length; i += 1) {
+      for (let j = i + 1; j < sorted.length; j += 1) {
+        const key = `${sorted[i]}\0${sorted[j]}`;
+        pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+      }
+    }
+  }
+
+  const pairs = [];
+  for (const [key, sharedCommits] of pairCounts.entries()) {
+    if (sharedCommits < minShared) continue;
+    const [fileA, fileB] = key.split("\0");
+    const maxTouches = Math.max(fileCounts.get(fileA) || 0, fileCounts.get(fileB) || 0, 1);
+    const couplingRatio = Number((sharedCommits / maxTouches).toFixed(2));
+    if (couplingRatio >= 0.25) {
+      pairs.push({
+        file_a: fileA,
+        file_b: fileB,
+        shared_commits: sharedCommits,
+        coupling_ratio: couplingRatio,
+      });
+    }
+  }
+
+  pairs.sort((a, b) => b.shared_commits - a.shared_commits || b.coupling_ratio - a.coupling_ratio);
+  return pairs.slice(0, limit);
+}
+
 export function analyzeLocalRepo({
   repoPath = ".",
   days = 90,
@@ -129,6 +162,7 @@ export function analyzeLocalRepo({
   const authorCounts = new Map();
   const fileCounts = new Map();
   const weekCounts = new Map();
+  const commitFileSets = [];
   let totalCommits = 0;
 
   const blocks = logOutput.split(COMMIT_MARKER);
@@ -149,10 +183,15 @@ export function analyzeLocalRepo({
     const wk = isoWeekKey(isoDate);
     if (wk) weekCounts.set(wk, (weekCounts.get(wk) || 0) + 1);
 
+    const commitFiles = new Set();
     for (let j = 1; j < lines.length; j += 1) {
       const file = lines[j];
-      if (file) fileCounts.set(file, (fileCounts.get(file) || 0) + 1);
+      if (file) {
+        fileCounts.set(file, (fileCounts.get(file) || 0) + 1);
+        commitFiles.add(file);
+      }
     }
+    if (commitFiles.size > 0) commitFileSets.push([...commitFiles]);
   }
 
   const rankedAuthors = [...authorCounts.entries()].sort((a, b) => b[1] - a[1]);
@@ -175,6 +214,8 @@ export function analyzeLocalRepo({
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([week, commits]) => ({ week, commits }));
 
+  const temporalCoupling = computeTemporalCoupling(commitFileSets, fileCounts);
+
   const repoName = path.basename(toplevel);
   return {
     path: toplevel,
@@ -187,6 +228,7 @@ export function analyzeLocalRepo({
     commits_per_week: commitsPerWeek,
     top_authors: topAuthors,
     hotspots,
+    temporal_coupling: temporalCoupling,
     weekly_commits: weeklyCommits,
     agent_prompt: buildAgentPrompt({
       repoName,
