@@ -5,3 +5,6 @@ data/
 
 # Local AI coding agent instructions
 AGENTS.md
+
+# Windows PowerShell sandbox cache
+Microsoft/Windows/PowerShell/
