@@ -50,7 +50,7 @@ npm install @gitlytics/cli
 # Or run directly without installing via npx
 npx @gitlytics/cli analyze . --days 90
 
-# Fetch 14-day GitHub traffic summary or table
+# Fetch live GitHub traffic summary or table
 npx @gitlytics/cli fetch --repo-name owner/repo --print-table
 
 # Sync into monthly 22-column CSV vaults (interchangeable with Python gitlytics)
@@ -96,7 +96,7 @@ const badge = buildWidgetEmbed({ kind: "tech_badge", slug: "typescript", style: 
 | **[gitlytics-github-traffic-automation](https://github.com/ameyachopade/gitlytics-github-traffic-automation)** | Composite GitHub Action for automated CSV traffic backups | [GitHub Action](https://github.com/ameyachopade/gitlytics-github-traffic-automation) |
 | **Gitlytics Portfolio** | One-stop verified recruiter portfolio across GitHub, 12 coding & AI platforms, packages & Visual PDF export | [portfolio.gitlytics.dev](https://portfolio.gitlytics.dev) |
 | **Gitlytics Web & Docs** | Official Homepage, Docs Hub & Engineering Blog | [gitlytics.dev](https://gitlytics.dev) / [docs.gitlytics.dev](https://docs.gitlytics.dev) / [blog.gitlytics.dev](https://blog.gitlytics.dev) |
-| **Gitlytics Cloud Dashboard** | Hosted Analytics Dashboard, Org Command Center, 30 Curated OSS Collections, Embed Studio & MCP OAuth Consent UI | [dashboard.gitlytics.dev](https://dashboard.gitlytics.dev) |
+| **Gitlytics Cloud Dashboard** | **Code Guard** AI reviewer & Fix PRs, **Security Deep Scan & Delta Scan** (91-CWE SAST + OSV.dev/Dependabot), **Triage Inbox**, Cloud AST Analytics, Org Command Center & MCP OAuth UI | [dashboard.gitlytics.dev](https://dashboard.gitlytics.dev) |
 | **Gitlytics Hosted API & MCP** | 50-card / 200-logo SVG engine, `used_by.svg` & `openssf.svg` badges, & Streamable HTTP MCP server (`/mcp-oauth` & `/mcp`) | [api.gitlytics.dev](https://api.gitlytics.dev) |
 
 ---
