@@ -4,14 +4,14 @@
 
 # `@gitlytics/cli`
 
-### Zero-Dependency Git Intelligence CLI, Pure-Git Analyzer, JS/TS SDK, Dual-Mode MCP & Local Dashboard
+### Zero-Dependency Git Intelligence CLI, JS/TS SDK, Dual-Mode MCP & Local Dashboard
+
+The JavaScript/TypeScript companion to PyPI [`gitlytics`](https://pypi.org/project/gitlytics/) - 100% CSV-vault compatible, pure-Git offline analyzer, bundled Local Vault dashboard, and zero runtime dependencies.
 
 [![Node](https://api.gitlytics.dev/api/badge/tech.svg?slug=nodedotjs&style=icon_label_value&label=Node&value=18%2B&theme=gitlytics-dark&variant=clay)](https://nodejs.org/)
 [![TypeScript](https://api.gitlytics.dev/api/badge/tech.svg?slug=typescript&style=icon_label_value&label=Types&value=Included&theme=gitlytics-dark&variant=clay)](https://www.typescriptlang.org/)
 
 <br/>
-
-The JavaScript/TypeScript companion to PyPI [`gitlytics`](https://pypi.org/project/gitlytics/) - 100% CSV-vault compatible, pure-Git offline analyzer (`npx @gitlytics/cli analyze .`), bundled Local Vault dashboard, and zero runtime dependencies.
 
 <!-- GITLYTICS:ECOSYSTEM_BADGES:START -->
 [![PyPI](https://api.gitlytics.dev/api/badge/pypi/gitlytics.svg?label=PyPI&color=E25A1C&theme=gitlytics-dark&variant=clay)](https://pypi.org/project/gitlytics/)
@@ -30,53 +30,74 @@ The JavaScript/TypeScript companion to PyPI [`gitlytics`](https://pypi.org/proje
 [![Blog](https://api.gitlytics.dev/api/badge/static.svg?label=Blog&message=blog.gitlytics.dev&color=334155&theme=gitlytics-dark&variant=clay)](https://blog.gitlytics.dev)
 <!-- GITLYTICS:ECOSYSTEM_BADGES:END -->
 
+<br/>
+
+**[Install](#-installation)** · **[CLI](#-cli-quick-reference)** · **[MCP](#-dual-mode-mcp-server)** · **[SDK](#-javascript--typescript-sdk)** · **[Ecosystem](#-the-gitlytics-ecosystem)**
+
 </div>
 
 ---
 
-## Installation
+## ⚡ Installation
 
 ```bash
-# Global CLI install
-npm install -g @gitlytics/cli
-
-# Project SDK install (ESM + TypeScript types)
-npm install @gitlytics/cli
+npm install -g @gitlytics/cli   # Global CLI
+npm install @gitlytics/cli      # Project SDK (ESM + TypeScript types)
 ```
 
-## Quick Start
+Or run directly without installing via `npx @gitlytics/cli <command>`.
+
+---
+
+## 💻 CLI Quick Reference
+
+| Command | Purpose | Example |
+| :--- | :--- | :--- |
+| `analyze` | Pure-Git offline repository audit (zero token required) | `npx @gitlytics/cli analyze . --days 90` |
+| `fetch` | Pull live GitHub traffic as a formatted table or summary | `npx @gitlytics/cli fetch --repo-name owner/repo --print-table` |
+| `sync` | Archive snapshots into monthly CSV vaults (Python-compatible) | `npx @gitlytics/cli sync --data-dir ./data --output-mode monthly` |
+| `stars` | Fetch cumulative stargazer trajectory | `npx @gitlytics/cli stars owner/repo --json` |
+| `dashboard` | Launch the local loopback dashboard | `npx @gitlytics/cli dashboard --data-dir ./data --port 8000` |
+| `mcp` | Start the dual-mode MCP server (`cloud` or `local`) | `npx -y @gitlytics/cli mcp --mode local --data-dir ./data` |
+
+---
+
+## 🔌 Dual-Mode MCP Server
 
 ```bash
-# Or run directly without installing via npx
-npx @gitlytics/cli analyze . --days 90
-
-# Fetch live GitHub traffic summary or table
-npx @gitlytics/cli fetch --repo-name owner/repo --print-table
-
-# Sync into monthly 22-column CSV vaults (interchangeable with Python gitlytics)
-npx @gitlytics/cli sync --data-dir ./data --output-mode monthly
-
-# Inspect star history
-npx @gitlytics/cli stars owner/repo --json
-
-# Launch local loopback dashboard
-npx @gitlytics/cli dashboard --data-dir ./data --port 8000
-```
-
-## Dual-Mode MCP Server
-
-```bash
-# Cloud MCP bridge (10 canonical tools + 4 MCP Apps via https://api.gitlytics.dev/mcp)
+# Cloud MCP bridge - 10 canonical tools + 4 MCP Apps via https://api.gitlytics.dev/mcp
 npx -y @gitlytics/cli mcp --mode cloud
 
-# Local offline CSV vault & pure-Git MCP server (6 local tools, env-var token only)
+# Local offline CSV vault & pure-Git MCP server - 6 local tools, env-var token only
 npx -y @gitlytics/cli mcp --mode local --data-dir ./data
 ```
 
-## JavaScript / TypeScript SDK
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'darkMode': true, 'background': 'transparent', 'primaryColor': '#221f1c', 'primaryTextColor': '#f5f1ec', 'primaryBorderColor': '#4a4139', 'lineColor': '#a89f96', 'secondaryColor': '#191614', 'tertiaryColor': '#191614', 'clusterBkg': '#191614', 'clusterBorder': '#3b342d', 'titleColor': '#f5f1ec', 'edgeLabelBackground': '#191614', 'fontSize': '14px' }}}%%
+flowchart LR
+    AGENT["AI Agent / IDE<br/>Claude · Cursor · Antigravity"] --> CLI["@gitlytics/cli mcp"]
+    CLI -- "--mode local" --> LOCAL[("Local CSV Vault<br/>& Pure-Git AST")]
+    CLI -- "--mode cloud" --> CLOUD["api.gitlytics.dev/mcp<br/>10 Tools · 4 MCP Apps"]
+
+    classDef nodeDark fill:#221f1c,stroke:#4a4139,color:#f5f1ec,stroke-width:1.2px
+    classDef accent fill:#261f1a,stroke:#D94A1E,color:#f5f1ec,stroke-width:1.5px
+    class AGENT,CLI nodeDark
+    class LOCAL,CLOUD accent
+```
+
+---
+
+## 📦 JavaScript / TypeScript SDK
 
 ```ts
-import { analyzeLocalRepo, fetchTraffic, sync, fetchStarHistory, queryCsvVault, buildWidgetEmbed } from "@gitlytics/cli";
+import {
+  analyzeLocalRepo,
+  fetchTraffic,
+  sync,
+  fetchStarHistory,
+  queryCsvVault,
+  buildWidgetEmbed,
+} from "@gitlytics/cli";
 
 const localAudit = analyzeLocalRepo({ repoPath: ".", days: 90 });
 const result = await sync({ dataDir: "./data", outputMode: "monthly" });
@@ -86,23 +107,29 @@ const badge = buildWidgetEmbed({ kind: "tech_badge", slug: "typescript", style: 
 
 ---
 
-## The Gitlytics Ecosystem
+## 🔗 The Gitlytics Ecosystem
 
 | Project | Role | Link |
 | :--- | :--- | :--- |
-| **[gitlytics](https://github.com/ameyachopade/gitlytics)** | Core Python library, CLI (`fetch`, `sync`, `doctor`, `report`, `analyze`, `gate`, `release-check`, `coverage`, `stars`, `dashboard`, `mcp`), reusable `gitlytics-gate` Action, and local dashboard | [PyPI](https://pypi.org/project/gitlytics/) |
+| **[gitlytics](https://github.com/ameyachopade/gitlytics)** | Core Python library, CLI (`fetch`, `sync`, `doctor`, `report`, `analyze`, `gate`, `release-check`, `coverage`, `stars`, `dashboard`, `mcp`), reusable `gitlytics-gate` Action & local dashboard | [PyPI](https://pypi.org/project/gitlytics/) |
 | **[gitlytics-npm](https://github.com/ameyachopade/gitlytics-npm)** *(this package)* | Zero-dependency Node.js CLI, JS/TS SDK, dual-mode MCP & local dashboard | [npm (`@gitlytics/cli`)](https://www.npmjs.com/package/@gitlytics/cli) |
 | **[gitlytics-plugin](https://github.com/ameyachopade/gitlytics-plugin)** | Official Antigravity plugin, MCP configs & 4 Vercel Agent Skills | [skills.sh](https://skills.sh/ameyachopade/gitlytics-plugin) |
 | **[gitlytics-github-traffic-automation](https://github.com/ameyachopade/gitlytics-github-traffic-automation)** | Composite GitHub Action for automated CSV traffic backups | [GitHub Action](https://github.com/ameyachopade/gitlytics-github-traffic-automation) |
-| **Gitlytics Portfolio** | One-stop verified recruiter portfolio across GitHub, 12 coding & AI platforms, packages & Visual PDF export | [portfolio.gitlytics.dev](https://portfolio.gitlytics.dev) |
-| **Gitlytics Web & Docs** | Official Homepage, Docs Hub & Engineering Blog | [gitlytics.dev](https://gitlytics.dev) / [docs.gitlytics.dev](https://docs.gitlytics.dev) / [blog.gitlytics.dev](https://blog.gitlytics.dev) |
-| **Gitlytics Cloud Dashboard** | **Code Guard** AI reviewer & Fix PRs, **Security Deep Scan & Delta Scan** (91-CWE SAST + OSV.dev/Dependabot), **Triage Inbox**, Cloud AST Analytics, Org Command Center & MCP OAuth UI | [dashboard.gitlytics.dev](https://dashboard.gitlytics.dev) |
-| **Gitlytics Hosted API & MCP** | 50-card / 200-logo SVG engine, `used_by.svg` & `openssf.svg` badges, & Streamable HTTP MCP server (`/mcp-oauth` & `/mcp`) | [api.gitlytics.dev](https://api.gitlytics.dev) |
+| **Gitlytics Portfolio** | Verified recruiter portfolio across GitHub, 12 coding & AI platforms & PDF export | [portfolio.gitlytics.dev](https://portfolio.gitlytics.dev) |
+| **Gitlytics Cloud Workspace** | Code Guard, Security Deep Scan & Delta Scan, Triage Inbox, Cloud AST & Org Command Center | [dashboard.gitlytics.dev](https://dashboard.gitlytics.dev) |
+| **Gitlytics API & MCP** | 50-card / 200-logo SVG engine, `used_by.svg` & `openssf.svg`, Streamable HTTP MCP (`/mcp-oauth`, `/mcp`) | [api.gitlytics.dev](https://api.gitlytics.dev) |
+| **Web, Docs & Blog** | Official Homepage, Documentation Hub & Engineering Blog | [gitlytics.dev](https://gitlytics.dev) · [docs](https://docs.gitlytics.dev) · [blog](https://blog.gitlytics.dev) |
 
 ---
 
-## Contributing, Security & License
+## 🤝 Contributing, Security & License
 
-- **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Security**: See [`SECURITY.md`](SECURITY.md).
-- **License**: Licensed under the **Apache License 2.0 + Commons Clause v1.0**. See [`LICENSE`](LICENSE) for full details.
+- **Contributing** - [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **Security** - [`SECURITY.md`](SECURITY.md)
+- **License** - **Apache License 2.0 + Commons Clause v1.0**. See [`LICENSE`](LICENSE) for details.
+
+<div align="center">
+
+<sub>If `@gitlytics/cli` is useful in your workflow, consider leaving a <b>⭐ Star on <a href="https://github.com/ameyachopade/gitlytics-npm">GitHub</a></b>.</sub>
+
+</div>
