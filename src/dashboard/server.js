@@ -175,7 +175,14 @@ export function createDashboardServer({
         });
         return sendJson(res, 200, report);
       } catch (err) {
-        return sendJson(res, err.statusCode || 400, { detail: err instanceof Error ? err.message : String(err) });
+        const status = err && typeof err.statusCode === "number" ? err.statusCode : 400;
+        const detail =
+          status === 413
+            ? "Request body too large."
+            : status === 403
+              ? "Access denied."
+              : "Invalid analysis request.";
+        return sendJson(res, status, { detail });
       }
     }
 
@@ -190,7 +197,9 @@ export function createDashboardServer({
         });
         return sendJson(res, 200, vault);
       } catch (err) {
-        return sendJson(res, err.statusCode || 400, { detail: err.message });
+        const status = err && typeof err.statusCode === "number" ? err.statusCode : 400;
+        const detail = status === 413 ? "Request body too large." : "Invalid traffic query.";
+        return sendJson(res, status, { detail });
       }
     }
 
