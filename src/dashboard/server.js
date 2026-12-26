@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { queryCsvVault } from "../csv-vault.js";
 import { analyzeLocalRepo } from "../local-git.js";
-import { isLoopbackHost } from "../validation.js";
+import { isLoopbackHost, resolveContainedPath } from "../validation.js";
 import { VERSION } from "../version.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -31,11 +31,29 @@ const MIME_TYPES = {
   ".ico": "image/x-icon",
 };
 
+function loadBundledCsp() {
+  const fallback =
+    "default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob: https://avatars.githubusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
+  try {
+    const headersPath = path.join(STATIC_DIR, "_headers");
+    if (!fs.existsSync(headersPath)) return fallback;
+    const line = fs
+      .readFileSync(headersPath, "utf8")
+      .split(/\r?\n/)
+      .find((entry) => entry.trim().startsWith("Content-Security-Policy:"));
+    if (!line) return fallback;
+    const policy = line.trim().slice("Content-Security-Policy:".length).trim();
+    return policy || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "no-referrer",
-  "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-ancestors 'none'; object-src 'none'",
+  "Content-Security-Policy": loadBundledCsp(),
 };
 
 function readBody(req) {
@@ -77,13 +95,13 @@ function renderFallbackHtml(dataDir) {
   <meta charset="utf-8" />
   <title>Gitlytics Local Dashboard (Node)</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0b0b0f; color: #f4f4f5; max-width: 760px; margin: 48px auto; padding: 0 20px; }
-    .card { background: #14141b; border: 1px solid #272732; border-radius: 14px; padding: 20px; margin-top: 16px; }
-    code { background: #1e1e2a; padding: 2px 6px; border-radius: 6px; }
+    body { font-family: system-ui, sans-serif; background: #191614; color: #f5f1ec; max-width: 760px; margin: 48px auto; padding: 0 20px; }
+    .card { background: #24201c; border: 1px solid rgba(245, 232, 218, 0.075); border-radius: 14px; padding: 20px; margin-top: 16px; }
+    code { background: #14110f; padding: 2px 6px; border-radius: 6px; }
     .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
-    .stat { background: #1a1a24; border-radius: 10px; padding: 14px; }
+    .stat { background: #24201c; border: 1px solid rgba(245, 232, 218, 0.075); border-radius: 10px; padding: 14px; }
     .val { font-size: 22px; font-weight: 700; color: #f97316; }
-    .lbl { font-size: 12px; color: #a1a1aa; margin-top: 4px; }
+    .lbl { font-size: 12px; color: #a89f96; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -127,7 +145,12 @@ export function createDashboardServer({
   }
 
   return http.createServer(async (req, res) => {
-    const parsedUrl = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(req.url || "/", `http://${req.headers.host || "127.0.0.1"}`);
+    } catch {
+      return sendJson(res, 400, { detail: "Malformed request URL or Host header." });
+    }
     const pathname = parsedUrl.pathname;
 
     if (req.method === "GET" && pathname === "/api/health") {
@@ -187,6 +210,9 @@ export function createDashboardServer({
     }
 
     if (req.method === "POST" && pathname === "/api/traffic") {
+      if (!isAllowedLocalOrigin(req)) {
+        return sendJson(res, 403, { detail: "Cross-origin access forbidden." });
+      }
       try {
         const raw = await readBody(req);
         const body = raw.trim() ? JSON.parse(raw) : {};
@@ -204,18 +230,48 @@ export function createDashboardServer({
     }
 
     if (req.method === "GET") {
-      if (fs.existsSync(path.join(STATIC_DIR, "index.html"))) {
-        const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-        const candidate = path.resolve(STATIC_DIR, rel);
-        if (candidate.startsWith(STATIC_DIR) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-          const ext = path.extname(candidate).toLowerCase();
+      if (pathname.startsWith("/api/")) {
+        return sendJson(res, 404, { detail: "Not found" });
+      }
+      const indexFile = path.join(STATIC_DIR, "index.html");
+      if (fs.existsSync(indexFile)) {
+        // Inspect the raw request target before URL normalization collapses '..' segments.
+        const rawUrlPath = String(req.url || "/").split("?")[0].split("#")[0];
+        let decodedPath;
+        try {
+          decodedPath = decodeURIComponent(rawUrlPath);
+        } catch {
+          return sendJson(res, 400, { detail: "Malformed request path." });
+        }
+        const rawRel = decodedPath === "/" ? "index.html" : decodedPath.replace(/^\/+/, "");
+        let candidate;
+        try {
+          candidate = resolveContainedPath(STATIC_DIR, rawRel);
+        } catch {
+          return sendJson(res, 403, { detail: "Forbidden." });
+        }
+        if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+          const realpathFn = fs.realpathSync.native || fs.realpathSync;
+          const realStatic = realpathFn(STATIC_DIR);
+          const realCandidate = realpathFn(candidate);
+          const relReal = path.relative(realStatic, realCandidate);
+          if (relReal.startsWith("..") || path.isAbsolute(relReal)) {
+            return sendJson(res, 403, { detail: "Forbidden." });
+          }
+          const ext = path.extname(realCandidate).toLowerCase();
           res.writeHead(200, {
             ...SECURITY_HEADERS,
             "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
           });
-          res.end(fs.readFileSync(candidate));
+          res.end(fs.readFileSync(realCandidate));
           return;
         }
+        if (path.extname(rawRel) === "") {
+          res.writeHead(200, { ...SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8" });
+          res.end(fs.readFileSync(indexFile));
+          return;
+        }
+        return sendJson(res, 404, { detail: "Not found" });
       }
       res.writeHead(200, { ...SECURITY_HEADERS, "Content-Type": "text/html; charset=utf-8" });
       res.end(renderFallbackHtml(dataDir));

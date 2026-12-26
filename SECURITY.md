@@ -6,8 +6,8 @@ This package is part of the **Gitlytics Ecosystem**. Security issues in any Gitl
 
 | Version | Supported |
 | :--- | :--- |
-| `0.12.x` (latest) | Yes |
-| `< 0.12.0` | No |
+| `0.14.x` (latest) | Yes |
+| `< 0.14.0` | No |
 
 ## Security Controls in `@gitlytics/cli`
 

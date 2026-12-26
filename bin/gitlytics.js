@@ -25,7 +25,7 @@ function printHelp() {
       `  gitlytics fetch     [--token TOKEN] [--repo-name owner/repo] [--return-format timeseries|summary] [--save-file FILE]\n` +
       `  gitlytics sync      [--token TOKEN] [--repo-name owner/repo] [--data-dir ./data] [--output-mode monthly|yearly] [--public-only] [--export-json FILE]\n` +
       `  gitlytics stars     <owner/repo> [--token TOKEN] [--json]\n` +
-      `  gitlytics mcp       [--mode cloud|local] [--data-dir ./data] [--url ${DEFAULT_MCP_URL}]\n` +
+      `  gitlytics mcp       [--mode cloud|local] [--data-dir ./data] [--url ${DEFAULT_MCP_URL}] [--readonly] [--lockdown] [--toolsets LIST] [--exclude-tools LIST]\n` +
       `  gitlytics dashboard [--data-dir ./data] [--host 127.0.0.1] [--port 8000] [--public-bind]\n` +
       `  gitlytics --version\n`,
   );
@@ -182,13 +182,29 @@ export async function runCli(argv = process.argv.slice(2)) {
         mode: { type: "string", default: "cloud" },
         "data-dir": { type: "string", default: "./data" },
         url: { type: "string", default: process.env.GITLYTICS_MCP_URL || DEFAULT_MCP_URL },
+        readonly: { type: "boolean" },
+        lockdown: { type: "boolean" },
+        toolsets: { type: "string" },
+        "exclude-tools": { type: "string" },
       },
       allowPositionals: false,
     });
+    const policy = {
+      readonly: values.readonly,
+      lockdown: values.lockdown,
+      toolsets: values.toolsets,
+      excludeTools: values["exclude-tools"],
+    };
     if (values.mode === "local") {
-      runLocalMcpServer({ dataDir: values["data-dir"] });
+      runLocalMcpServer({
+        dataDir: values["data-dir"],
+        readonly: policy.readonly,
+        lockdown: policy.lockdown,
+        toolsets: policy.toolsets,
+        excludeTools: policy.excludeTools,
+      });
     } else if (values.mode === "cloud") {
-      runCloudMcpBridge({ url: values.url });
+      runCloudMcpBridge({ url: values.url, policy });
     } else {
       throw new Error(`Invalid --mode '${values.mode}'. Expected 'cloud' or 'local'.`);
     }

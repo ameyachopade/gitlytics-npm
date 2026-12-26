@@ -103,30 +103,86 @@ export interface CsvVaultResult {
 }
 
 export interface WidgetEmbedOptions {
-  kind: "card" | "tech_badge" | "static_badge" | "live_badge" | "pypi_badge" | "chart";
+  kind:
+    | "card"
+    | "tech_badge"
+    | "static_badge"
+    | "live_badge"
+    | "pypi_badge"
+    | "npm_badge"
+    | "skills_badge"
+    | "logo"
+    | "chart"
+    | "star_history";
   username?: string;
   cardType?: string;
+  card_type?: string;
   owner?: string;
   repo?: string;
   metric?: "views" | "clones" | "stars";
   packageName?: string;
+  package_name?: string;
+  skillsPath?: string;
+  skills_path?: string;
   slug?: string;
   label?: string;
   message?: string;
   value?: string;
   theme?: string;
+  darkTheme?: string;
+  dark_theme?: string;
+  lightTheme?: string;
+  light_theme?: string;
   variant?: string;
   shape?: string;
   style?: "icon" | "icon_label" | "icon_label_value";
   color?: string;
+  labelColor?: string;
+  label_color?: string;
+  valueColor?: string;
+  value_color?: string;
+  hideBorder?: boolean;
+  hide_border?: boolean;
   alt?: string;
+  alt_text?: string;
+  href?: string;
+  format?: "all" | "markdown" | "html" | "picture" | "url";
 }
 
 export interface WidgetEmbedResult {
   kind: string;
   url: string;
-  markdown: string;
-  html: string;
+  markdown?: string;
+  html?: string;
+  dual_theme_picture_html?: string | null;
+  href?: string;
+}
+
+export interface WidgetEmbedBatchOptions {
+  items: Array<WidgetEmbedOptions & { id?: string }>;
+  defaults?: Partial<WidgetEmbedOptions>;
+  format?: "all" | "markdown" | "html" | "picture" | "url";
+  layout?: "none" | "inline_markdown" | "centered_html";
+  on_error?: "partial" | "fail_fast";
+  include_items?: boolean;
+}
+
+export interface WidgetEmbedBatchResult {
+  requested: number;
+  succeeded: number;
+  failed: number;
+  format: string;
+  layout: string;
+  errors: Array<{ index: number; id?: string; error: string }>;
+  items?: Array<WidgetEmbedResult & { index: number; id?: string }>;
+  combined_snippet?: string;
+}
+
+export interface TemporalCouplingPair {
+  file_a: string;
+  file_b: string;
+  shared_commits: number;
+  coupling_ratio: number;
 }
 
 export interface DashboardOptions {
@@ -154,6 +210,7 @@ export interface LocalRepoAnalysisReport {
   commits_per_week: number;
   top_authors: Array<{ author: string; commits: number; share_pct: number }>;
   hotspots: Array<{ file: string; touches: number }>;
+  temporal_coupling: TemporalCouplingPair[];
   weekly_commits: Array<{ week: string; commits: number }>;
   agent_prompt: string;
 }
@@ -182,6 +239,8 @@ export function exportVaultToJson(options: {
 }): { path: string; rowCount: number };
 
 export function buildWidgetEmbed(options: WidgetEmbedOptions): WidgetEmbedResult;
+
+export function buildWidgetBatch(options: WidgetEmbedBatchOptions): WidgetEmbedBatchResult;
 
 export function serveDashboard(
   options?: DashboardOptions,

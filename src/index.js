@@ -2,7 +2,7 @@ import { exportVaultToJson, mergeAndWriteVault, queryCsvVault } from "./csv-vaul
 import { fetchStarHistory, fetchTraffic } from "./github.js";
 import { analyzeLocalRepo } from "./local-git.js";
 import { serveDashboard } from "./dashboard/server.js";
-import { buildWidgetEmbed } from "./widgets.js";
+import { buildWidgetBatch, buildWidgetEmbed } from "./widgets.js";
 import { VERSION } from "./version.js";
 
 export {
@@ -18,6 +18,7 @@ export {
 export {
   VERSION as version,
   analyzeLocalRepo,
+  buildWidgetBatch,
   buildWidgetEmbed,
   exportVaultToJson,
   fetchStarHistory,
