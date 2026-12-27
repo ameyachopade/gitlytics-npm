@@ -79,10 +79,59 @@ function buildAgentPrompt({ repoName, days, totalCommits, busFactor, activeAutho
   return lines.join("\n");
 }
 
+const realpathCanonical = (p) => (fs.realpathSync.native ? fs.realpathSync.native(p) : fs.realpathSync(p));
+
 function isWithinRoot(candidate, root) {
   const rel = path.relative(root, candidate);
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
+
+export function resolveContainedRepoDir(repoPath = ".", allowedRoot = null) {
+  const raw = String(repoPath || ".").trim();
+  if (!raw || raw.includes("\0")) {
+    throw new Error("Invalid repository path.");
+  }
+  if (raw.startsWith("-")) {
+    throw new Error("Repository path must not start with '-'.");
+  }
+
+  let candidate;
+  let realRoot = null;
+  if (allowedRoot) {
+    const rootResolved = path.resolve(allowedRoot);
+    // realpathSync.native expands Windows 8.3 short paths so git toplevel comparisons match.
+    realRoot = fs.existsSync(rootResolved) ? realpathCanonical(rootResolved) : rootResolved;
+    candidate = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(realRoot, raw);
+    if (!isWithinRoot(candidate, rootResolved) && !isWithinRoot(candidate, realRoot)) {
+      throw new Error("Requested path is outside the allowed local workspace directory.");
+    }
+  } else {
+    candidate = path.resolve(raw);
+  }
+
+  if (!fs.existsSync(candidate) || !fs.statSync(candidate).isDirectory()) {
+    throw new Error(`Directory does not exist: ${candidate}`);
+  }
+
+  // Resolve symlinks on both root and candidate so links cannot escape the workspace.
+  const realCandidate = realpathCanonical(candidate);
+  if (realRoot && !isWithinRoot(realCandidate, realRoot)) {
+    throw new Error("Requested path is outside the allowed local workspace directory.");
+  }
+  return { candidate: realCandidate, realRoot };
+}
+
+export function resolveContainedGitRoot(repoPath = ".", allowedRoot = null) {
+  const { candidate, realRoot } = resolveContainedRepoDir(repoPath, allowedRoot);
+  const toplevel = path.resolve(runGit(candidate, ["rev-parse", "--show-toplevel"]).trim());
+  const realToplevel = realpathCanonical(toplevel);
+  if (realRoot && !isWithinRoot(realToplevel, realRoot)) {
+    throw new Error("Requested repository root is outside the allowed local workspace directory.");
+  }
+  return { toplevel: realToplevel, realRoot };
+}
+
+export { runGit, isWithinRoot, realpathCanonical };
 
 function computeTemporalCoupling(commitFileSets, fileCounts, { minShared = 2, maxFilesPerCommit = 20, limit = 10 } = {}) {
   const pairCounts = new Map();
@@ -123,33 +172,10 @@ export function analyzeLocalRepo({
   maxHotspots = 10,
   allowedRoot = null,
 } = {}) {
-  const raw = String(repoPath || ".").trim();
-  if (!raw || raw.includes("\0")) {
-    throw new Error("Invalid repository path.");
-  }
-  if (raw.startsWith("-")) {
-    throw new Error("Repository path must not start with '-'.");
-  }
-
   const safeDays = Math.max(1, Math.min(Number(days) || 90, 3650));
   const safeMaxHotspots = Math.max(1, Math.min(Number(maxHotspots) || 10, 50));
 
-  let candidate;
-  if (allowedRoot) {
-    const rootResolved = path.resolve(allowedRoot);
-    candidate = path.isAbsolute(raw) ? path.resolve(raw) : path.resolve(rootResolved, raw);
-    if (!isWithinRoot(candidate, rootResolved)) {
-      throw new Error("Requested path is outside the allowed local workspace directory.");
-    }
-  } else {
-    candidate = path.resolve(raw);
-  }
-
-  if (!fs.existsSync(candidate) || !fs.statSync(candidate).isDirectory()) {
-    throw new Error(`Directory does not exist: ${candidate}`);
-  }
-
-  const toplevel = path.resolve(runGit(candidate, ["rev-parse", "--show-toplevel"]).trim());
+  const { toplevel } = resolveContainedGitRoot(repoPath, allowedRoot);
   const branch = runGit(toplevel, ["rev-parse", "--abbrev-ref", "HEAD"]).trim() || "HEAD";
   const logOutput = runGit(toplevel, [
     "log",

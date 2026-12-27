@@ -65,10 +65,10 @@ Or run directly without installing via `npx @gitlytics/cli <command>`.
 ## 🔌 Dual-Mode MCP Server
 
 ```bash
-# Cloud MCP bridge - 10 canonical tools + 4 MCP Apps via https://api.gitlytics.dev/mcp
+# Cloud MCP bridge - 12 canonical tools + 5 composable toolsets + 4 MCP Apps via https://api.gitlytics.dev/mcp
 npx -y @gitlytics/cli mcp --mode cloud
 
-# Local offline CSV vault & pure-Git MCP server - 6 local tools, env-var token only
+# Local offline CSV vault & pure-Git MCP server - 10 uniform local_* tools, env-var token only
 npx -y @gitlytics/cli mcp --mode local --data-dir ./data
 ```
 
@@ -76,8 +76,8 @@ npx -y @gitlytics/cli mcp --mode local --data-dir ./data
 %%{init: {'theme': 'base', 'themeVariables': { 'darkMode': true, 'background': 'transparent', 'primaryColor': '#221f1c', 'primaryTextColor': '#f5f1ec', 'primaryBorderColor': '#4a4139', 'lineColor': '#a89f96', 'secondaryColor': '#191614', 'tertiaryColor': '#191614', 'clusterBkg': '#191614', 'clusterBorder': '#3b342d', 'titleColor': '#f5f1ec', 'edgeLabelBackground': '#191614', 'fontSize': '14px' }}}%%
 flowchart LR
     AGENT["AI Agent / IDE<br/>Claude · Cursor · Antigravity"] --> CLI["@gitlytics/cli mcp"]
-    CLI -- "--mode local" --> LOCAL[("Local CSV Vault<br/>& Pure-Git AST")]
-    CLI -- "--mode cloud" --> CLOUD["api.gitlytics.dev/mcp<br/>10 Tools · 4 MCP Apps"]
+    CLI -- "--mode local" --> LOCAL[("Local CSV Vault<br/>10 local_* Tools")]
+    CLI -- "--mode cloud" --> CLOUD["api.gitlytics.dev/mcp<br/>12 Tools · 5 Toolsets · 4 MCP Apps"]
 
     classDef nodeDark fill:#221f1c,stroke:#4a4139,color:#f5f1ec,stroke-width:1.2px
     classDef accent fill:#261f1a,stroke:#D94A1E,color:#f5f1ec,stroke-width:1.5px
@@ -111,14 +111,14 @@ const badge = buildWidgetEmbed({ kind: "tech_badge", slug: "typescript", style: 
 
 | Project | Role | Link |
 | :--- | :--- | :--- |
-| **[gitlytics](https://github.com/ameyachopade/gitlytics)** | Core Python library, CLI (`fetch`, `sync`, `doctor`, `report`, `analyze`, `gate`, `release-check`, `coverage`, `stars`, `dashboard`, `mcp`), reusable `gitlytics-gate` Action & local dashboard | [PyPI](https://pypi.org/project/gitlytics/) |
+| **[gitlytics](https://github.com/ameyachopade/gitlytics)** | Core Python library, CLI (`fetch`, `sync`, `doctor`, `report`, `analyze`, `audit`, `gate`, `release-check`, `coverage`, `stars`, `dashboard`, `mcp`, `setup`), reusable `gitlytics-gate` Action & local dashboard | [PyPI](https://pypi.org/project/gitlytics/) |
 | **[gitlytics-npm](https://github.com/ameyachopade/gitlytics-npm)** *(this package)* | Zero-dependency Node.js CLI, JS/TS SDK, dual-mode MCP & local dashboard | [npm (`@gitlytics/cli`)](https://www.npmjs.com/package/@gitlytics/cli) |
 | **[gitlytics-plugin](https://github.com/ameyachopade/gitlytics-plugin)** | Official Antigravity plugin, MCP configs & 4 Vercel Agent Skills | [skills.sh](https://skills.sh/ameyachopade/gitlytics-plugin) |
 | **[gitlytics-github-traffic-automation](https://github.com/ameyachopade/gitlytics-github-traffic-automation)** | Composite GitHub Action for automated CSV traffic backups | [GitHub Action](https://github.com/ameyachopade/gitlytics-github-traffic-automation) |
 | **Gitlytics Portfolio** | Verified recruiter portfolio across GitHub, 12 coding & AI platforms & PDF export | [portfolio.gitlytics.dev](https://portfolio.gitlytics.dev) |
 | **Gitlytics Cloud Workspace** | Code Guard, Security Deep Scan & Delta Scan, Triage Inbox, Cloud AST & Org Command Center | [dashboard.gitlytics.dev](https://dashboard.gitlytics.dev) |
 | **Gitlytics API & MCP** | 50-card / 200-logo SVG engine, `used_by.svg` & `openssf.svg`, Streamable HTTP MCP (`/mcp-oauth`, `/mcp`) | [api.gitlytics.dev](https://api.gitlytics.dev) |
-| **Web, Docs & Blog** | Official Homepage, Documentation Hub & Engineering Blog | [gitlytics.dev](https://gitlytics.dev) · [docs](https://docs.gitlytics.dev) · [blog](https://blog.gitlytics.dev) |
+| **Web, Docs & Blog** | Official Homepage, Documentation Hub, Engineering Blog & Changelog | [gitlytics.dev](https://gitlytics.dev) · [docs](https://docs.gitlytics.dev) · [blog](https://blog.gitlytics.dev) · [changelog](https://gitlytics.dev/changelog) |
 
 ---
 
