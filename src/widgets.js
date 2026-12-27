@@ -253,7 +253,12 @@ export function buildWidgetEmbed(options = {}) {
   } else if (cleanKind === "skills_badge") {
     const [cleanOwner, cleanRepo] = validateOwnerRepo(owner, repo);
     if (resolvedSkillsPath) {
-      const cleanedSp = String(resolvedSkillsPath).trim().replace(/^\/+|\/+$/g, "");
+      let cleanedSp = String(resolvedSkillsPath).trim();
+      let start = 0;
+      let end = cleanedSp.length;
+      while (start < end && cleanedSp.charCodeAt(start) === 47) start += 1;
+      while (end > start && cleanedSp.charCodeAt(end - 1) === 47) end -= 1;
+      cleanedSp = cleanedSp.slice(start, end);
       if (!cleanedSp || cleanedSp.includes("..") || !SKILLS_PATH_RE.test(cleanedSp)) {
         throw new Error("Invalid skills_path.");
       }
