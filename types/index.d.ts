@@ -245,3 +245,14 @@ export function buildWidgetBatch(options: WidgetEmbedBatchOptions): WidgetEmbedB
 export function serveDashboard(
   options?: DashboardOptions,
 ): Promise<{ server: import("node:http").Server; host: string; port: number }>;
+
+export interface AgentSetupIo {
+  stdin?: NodeJS.ReadableStream;
+  stdout?: NodeJS.WritableStream;
+  stderr?: NodeJS.WritableStream;
+  isTty?: boolean;
+  home?: string;
+  cwd?: string;
+}
+
+export function runAgentSetup(argv?: string[], io?: AgentSetupIo): Promise<number>;

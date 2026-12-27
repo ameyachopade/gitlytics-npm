@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * Gitlytics CLI (Node 18+, zero dependencies).
- * Subcommands: analyze, fetch, sync, stars, mcp, dashboard
+ * Subcommands: analyze, fetch, sync, stars, mcp, dashboard, setup
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { maybePrintHint, runAgentSetup } from "../src/agent-setup.js";
 import { serializeCsvRows, writeFileAtomically } from "../src/csv-vault.js";
 import { serveDashboard } from "../src/dashboard/server.js";
 import { fetchStarHistory, fetchTraffic } from "../src/github.js";
@@ -27,6 +28,7 @@ function printHelp() {
       `  gitlytics stars     <owner/repo> [--token TOKEN] [--json]\n` +
       `  gitlytics mcp       [--mode cloud|local] [--data-dir ./data] [--url ${DEFAULT_MCP_URL}] [--readonly] [--lockdown] [--toolsets LIST] [--exclude-tools LIST]\n` +
       `  gitlytics dashboard [--data-dir ./data] [--host 127.0.0.1] [--port 8000] [--public-bind]\n` +
+      `  gitlytics setup     [--target LIST] [--scope global|project] [--mode cloud|local] [--toolset NAME] [--yes] [--dry-run] [--print-config] [--uninstall]\n` +
       `  gitlytics --version\n`,
   );
 }
@@ -52,6 +54,10 @@ export async function runCli(argv = process.argv.slice(2)) {
 
   const command = argv[0];
   const rest = argv.slice(1);
+
+  if (command === "setup" || command === "install-mcp") {
+    return runAgentSetup(rest);
+  }
 
   if (command === "analyze") {
     const { values, positionals } = parseArgs({
@@ -84,6 +90,7 @@ export async function runCli(argv = process.argv.slice(2)) {
         }
       }
       process.stdout.write(`\nAgent Prompt:\n${report.agent_prompt}\n\n`);
+      maybePrintHint(command);
     }
     return 0;
   }
@@ -171,6 +178,7 @@ export async function runCli(argv = process.argv.slice(2)) {
     } else {
       const total = points.length > 0 ? points[points.length - 1].stars : 0;
       process.stdout.write(`${owner}/${repo}: ${total} stars across ${points.length} milestone day(s)\n`);
+      maybePrintHint(command);
     }
     return 0;
   }
@@ -229,6 +237,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       publicBind: values["public-bind"],
     });
     process.stderr.write(`Gitlytics local dashboard running at http://${host}:${port}\n`);
+    maybePrintHint(command);
     return 0;
   }
 
