@@ -6,7 +6,7 @@
 
 ### Zero-Dependency Git Intelligence CLI, JS/TS SDK, Dual-Mode MCP & Local Dashboard
 
-The JavaScript/TypeScript companion to PyPI [`gitlytics`](https://pypi.org/project/gitlytics/) - 100% CSV-vault compatible, pure-Git offline analyzer, bundled Local Vault dashboard, and zero runtime dependencies.
+The JavaScript/TypeScript companion to PyPI [`gitlytics`](https://pypi.org/project/gitlytics/) - 100% CSV-vault compatible, pure-Git offline analyzer, bundled Local Vault dashboard, and zero runtime dependencies. Version 0.16.0.
 
 [![Node](https://api.gitlytics.dev/api/badge/tech.svg?slug=nodedotjs&style=icon_label_value&label=Node&value=18%2B&theme=gitlytics-dark&variant=clay)](https://nodejs.org/)
 [![TypeScript](https://api.gitlytics.dev/api/badge/tech.svg?slug=typescript&style=icon_label_value&label=Types&value=Included&theme=gitlytics-dark&variant=clay)](https://www.typescriptlang.org/)
@@ -59,13 +59,14 @@ Or run directly without installing via `npx @gitlytics/cli <command>`.
 | `stars` | Fetch cumulative stargazer trajectory | `npx @gitlytics/cli stars owner/repo --json` |
 | `dashboard` | Launch the local loopback dashboard | `npx @gitlytics/cli dashboard --data-dir ./data --port 8000` |
 | `mcp` | Start the dual-mode MCP server (`cloud` or `local`) | `npx -y @gitlytics/cli mcp --mode local --data-dir ./data` |
+| `setup` | Detect coding agents and configure Gitlytics MCP (alias `install-mcp`) | `npx @gitlytics/cli setup --dry-run` |
 
 ---
 
 ## 🔌 Dual-Mode MCP Server
 
 ```bash
-# Cloud MCP bridge - 12 canonical tools + 5 composable toolsets + 4 MCP Apps via https://api.gitlytics.dev/mcp
+# Cloud MCP bridge - 12 canonical tools + 5 composable toolsets + 1 unified MCP App via https://api.gitlytics.dev/mcp
 npx -y @gitlytics/cli mcp --mode cloud
 
 # Local offline CSV vault & pure-Git MCP server - 10 uniform local_* tools, env-var token only
@@ -77,7 +78,7 @@ npx -y @gitlytics/cli mcp --mode local --data-dir ./data
 flowchart LR
     AGENT["AI Agent / IDE<br/>Claude · Cursor · Antigravity"] --> CLI["@gitlytics/cli mcp"]
     CLI -- "--mode local" --> LOCAL[("Local CSV Vault<br/>10 local_* Tools")]
-    CLI -- "--mode cloud" --> CLOUD["api.gitlytics.dev/mcp<br/>12 Tools · 5 Toolsets · 4 MCP Apps"]
+    CLI -- "--mode cloud" --> CLOUD["api.gitlytics.dev/mcp<br/>12 Tools · 5 Toolsets · 1 MCP App"]
 
     classDef nodeDark fill:#221f1c,stroke:#4a4139,color:#f5f1ec,stroke-width:1.2px
     classDef accent fill:#261f1a,stroke:#D94A1E,color:#f5f1ec,stroke-width:1.5px
@@ -111,9 +112,9 @@ const badge = buildWidgetEmbed({ kind: "tech_badge", slug: "typescript", style: 
 
 | Project | Role | Link |
 | :--- | :--- | :--- |
-| **[gitlytics](https://github.com/ameyachopade/gitlytics)** | Core Python library, CLI (`fetch`, `sync`, `doctor`, `report`, `analyze`, `audit`, `hook`, `test-impact`, `gate`, `release-check`, `coverage`, `stars`, `dashboard`, `mcp`, `setup`), reusable `gitlytics-gate` Action & local dashboard | [PyPI](https://pypi.org/project/gitlytics/) |
+| **[gitlytics](https://github.com/ameyachopade/gitlytics)** | Core Python library, CLI 0.16.0 (26 commands including `init`, `vault`, `workspace`, `hook`, `test-impact`, `audit`, and `setup`), reusable `gitlytics-gate` Action & local dashboard | [PyPI](https://pypi.org/project/gitlytics/) |
 | **[gitlytics-npm](https://github.com/ameyachopade/gitlytics-npm)** *(this package)* | Zero-dependency Node.js CLI, JS/TS SDK, dual-mode MCP & local dashboard | [npm (`@gitlytics/cli`)](https://www.npmjs.com/package/@gitlytics/cli) |
-| **[gitlytics-plugin](https://github.com/ameyachopade/gitlytics-plugin)** | Official Antigravity plugin, MCP configs & 4 Vercel Agent Skills | [skills.sh](https://skills.sh/ameyachopade/gitlytics-plugin) |
+| **[gitlytics-plugin](https://github.com/ameyachopade/gitlytics-plugin)** | Official Antigravity plugin, MCP configs & 7 Vercel Agent Skills | [skills.sh](https://skills.sh/ameyachopade/gitlytics-plugin) |
 | **[gitlytics-github-traffic-automation](https://github.com/ameyachopade/gitlytics-github-traffic-automation)** | Composite GitHub Action for automated CSV traffic backups | [GitHub Action](https://github.com/ameyachopade/gitlytics-github-traffic-automation) |
 | **Gitlytics Portfolio** | Verified recruiter portfolio across GitHub, 12 coding & AI platforms & PDF export | [portfolio.gitlytics.dev](https://portfolio.gitlytics.dev) |
 | **Gitlytics Cloud Workspace** | Code Guard, Security Deep Scan & Delta Scan, Triage Inbox, Cloud AST & Org Command Center | [dashboard.gitlytics.dev](https://dashboard.gitlytics.dev) |
