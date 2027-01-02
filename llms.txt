@@ -1,0 +1,31 @@
+# @gitlytics/cli
+
+> Zero-dependency Node.js Git Intelligence CLI, JS/TS SDK, dual-mode MCP server, and local dashboard. CSV vaults stay interchangeable with the Python `gitlytics` package. Version 0.16.0.
+
+Last updated: 2026-12-31.
+
+## What this package provides
+
+- CLI commands: `analyze`, `fetch`, `sync`, `stars`, `dashboard`, `mcp`, `setup`.
+- Dual-mode MCP: `--mode local` serves 10 uniform `local_*` tools from the local CSV vault and pure-Git analyzer; `--mode cloud` bridges to `https://api.gitlytics.dev/mcp`.
+- Cloud MCP: 12 canonical tools, 5 composable toolsets (`core`, `security`, `triage`, `showcase`, `docs`), and 1 unified Gitlytics MCP App with 4 views.
+- Local dashboard binds to loopback by default.
+
+## Install
+
+```bash
+npm install -g @gitlytics/cli
+npx -y @gitlytics/cli mcp --mode local --data-dir ./data
+npx -y @gitlytics/cli mcp --mode cloud
+```
+
+## Related public surfaces
+
+- Python CLI `gitlytics` v0.16.0: https://github.com/ameyachopade/gitlytics
+- 7 Agent Skills (setup, security, guard, triage, analytics, automation, showcase): https://github.com/ameyachopade/gitlytics-plugin
+- Docs: https://docs.gitlytics.dev/docs/node
+- Homepage: https://gitlytics.dev
+- Dashboard: https://dashboard.gitlytics.dev
+- Widgets: https://widgets.gitlytics.dev
+- Portfolio: https://portfolio.gitlytics.dev
+- Full docs context: https://docs.gitlytics.dev/llms-full.txt

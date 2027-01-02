@@ -1,6 +1,6 @@
 # Contributing to `@gitlytics/cli`
 
-Thank you for contributing to the **Gitlytics Ecosystem**. This package provides the zero-dependency Node.js CLI (`analyze`, `fetch`, `sync`, `stars`, `mcp`, `dashboard`), JavaScript/TypeScript SDK, and dual-mode MCP server (`@gitlytics/cli`).
+Thank you for contributing to the **Gitlytics Ecosystem**. This package provides the zero-dependency Node.js CLI (`analyze`, `fetch`, `sync`, `stars`, `mcp`, `dashboard`, `setup`), JavaScript/TypeScript SDK, and dual-mode MCP server (`@gitlytics/cli`).
 
 ## Getting Started
 
@@ -38,7 +38,8 @@ Thank you for contributing to the **Gitlytics Ecosystem**. This package provides
 | :--- | :--- | :--- |
 | [gitlytics](https://github.com/ameyachopade/gitlytics) | Core Python library, CLI, local stdio MCP & local dashboard | [PyPI](https://pypi.org/project/gitlytics) |
 | **[gitlytics-npm](https://github.com/ameyachopade/gitlytics-npm)** *(this package)* | Zero-dependency Node.js CLI, JS/TS SDK, dual-mode MCP & local dashboard | [npm (`@gitlytics/cli`)](https://www.npmjs.com/package/@gitlytics/cli) |
-| [gitlytics-plugin](https://github.com/ameyachopade/gitlytics-plugin) | Official Antigravity plugin, MCP config & 4 `npx skills` | [skills.sh](https://skills.sh/ameyachopade/gitlytics-plugin) |
+| [gitlytics-plugin](https://github.com/ameyachopade/gitlytics-plugin) | Official multi-host plugin (Antigravity, Claude Code, Grok Build, Codex, OpenCode), MCP configs, 7 `npx skills` & 3 delegate agents | [skills.sh](https://skills.sh/ameyachopade/gitlytics-plugin) |
 | [gitlytics-github-traffic-automation](https://github.com/ameyachopade/gitlytics-github-traffic-automation) | Composite GitHub Action for automated CSV backups | [GitHub Action](https://github.com/ameyachopade/gitlytics-github-traffic-automation) |
+| **Gitlytics Portfolio & Widgets** | Verified recruiter portfolio & interactive SVG/2x PNG Embed Studio | [portfolio.gitlytics.dev](https://portfolio.gitlytics.dev) / [widgets.gitlytics.dev](https://widgets.gitlytics.dev) |
 | **Gitlytics Web & Docs** | Homepage, Docs Hub & Engineering Blog | [gitlytics.dev](https://gitlytics.dev) / [docs.gitlytics.dev](https://docs.gitlytics.dev) / [blog.gitlytics.dev](https://blog.gitlytics.dev) |
 | Gitlytics Cloud Dashboard & API | Hosted Analytics Dashboard, SVG Engine & MCP Server | [dashboard.gitlytics.dev](https://dashboard.gitlytics.dev) / [api.gitlytics.dev](https://api.gitlytics.dev) |

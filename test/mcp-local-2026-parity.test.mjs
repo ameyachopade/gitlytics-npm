@@ -89,18 +89,27 @@ function invokeServer(server, { method = "GET", url = "/", body = "", headers = 
   });
 }
 
-test("package version, SECURITY.md, and bundled static assets are aligned to 0.14.0", () => {
+test("package version, SECURITY.md, and bundled static assets are aligned to 0.16.0", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, "package.json"), "utf8"));
-  assert.equal(pkg.version, "0.14.0");
-  assert.equal(VERSION, "0.14.0");
+  assert.equal(pkg.version, "0.16.0");
+  assert.equal(VERSION, "0.16.0");
   assert.equal(pkg.dependencies, undefined);
 
   const secMd = fs.readFileSync(path.join(PKG_ROOT, "SECURITY.md"), "utf8");
-  assert.match(secMd, /0\.14\.x/);
+  assert.match(secMd, /0\.16\.x/);
 
   const indexPath = path.join(PKG_ROOT, "static", "index.html");
   const indexHtml = fs.readFileSync(indexPath, "utf8");
-  assert.ok(indexHtml.includes('"softwareVersion": "0.14.0"'));
+  assert.ok(indexHtml.includes('"softwareVersion": "0.16.0"'));
+
+  const navbarBundle = fs.readFileSync(
+    path.join(PKG_ROOT, "static", "assets", "HeaderNavbar-BzqvPbjr.js"),
+    "utf8",
+  );
+  assert.ok(
+    navbarBundle.includes("version:`0.16.0`"),
+    "bundled dashboard package metadata should match the CLI version",
+  );
   assert.equal(indexHtml.includes("\r\n"), false, "static/index.html must use pure LF line endings");
 
   const headersText = fs.readFileSync(path.join(PKG_ROOT, "static", "_headers"), "utf8");
@@ -693,7 +702,7 @@ test("dashboard server aligns CSP with static/_headers, returns 400 on malformed
 
     const rSpa = await invokeServer(server, { method: "GET", url: "/settings" });
     assert.equal(rSpa.status, 200);
-    assert.ok(rSpa.text.includes('"softwareVersion": "0.14.0"'), "SPA route should serve static/index.html");
+    assert.ok(rSpa.text.includes('"softwareVersion": "0.16.0"'), "SPA route should serve static/index.html");
 
     const rMissingApi = await invokeServer(server, { method: "GET", url: "/api/does-not-exist" });
     assert.equal(rMissingApi.status, 404);
