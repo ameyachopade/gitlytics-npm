@@ -114,7 +114,7 @@ const badge = buildWidgetEmbed({ kind: "tech_badge", slug: "typescript", style: 
 | :--- | :--- | :--- |
 | **[gitlytics](https://github.com/ameyachopade/gitlytics)** | Core Python library, CLI 0.16.0 (26 commands including `init`, `vault`, `workspace`, `hook`, `test-impact`, `audit`, and `setup`), reusable `gitlytics-gate` Action & local dashboard | [PyPI](https://pypi.org/project/gitlytics/) |
 | **[gitlytics-npm](https://github.com/ameyachopade/gitlytics-npm)** *(this package)* | Zero-dependency Node.js CLI, JS/TS SDK, dual-mode MCP & local dashboard | [npm (`@gitlytics/cli`)](https://www.npmjs.com/package/@gitlytics/cli) |
-| **[gitlytics-plugin](https://github.com/ameyachopade/gitlytics-plugin)** | Official Antigravity plugin, MCP configs & 7 Vercel Agent Skills | [skills.sh](https://skills.sh/ameyachopade/gitlytics-plugin) |
+| **[gitlytics-plugin](https://github.com/ameyachopade/gitlytics-plugin)** | Official multi-host plugin (Antigravity, Claude Code, Grok Build, Codex, OpenCode), MCP configs, 7 Vercel Agent Skills & 3 delegate agents | [skills.sh](https://skills.sh/ameyachopade/gitlytics-plugin) |
 | **[gitlytics-github-traffic-automation](https://github.com/ameyachopade/gitlytics-github-traffic-automation)** | Composite GitHub Action for automated CSV traffic backups | [GitHub Action](https://github.com/ameyachopade/gitlytics-github-traffic-automation) |
 | **Gitlytics Portfolio** | Verified recruiter portfolio across GitHub, 12 coding & AI platforms & PDF export | [portfolio.gitlytics.dev](https://portfolio.gitlytics.dev) |
 | **Gitlytics Cloud Workspace** | Code Guard, Security Deep Scan & Delta Scan, Triage Inbox, Cloud AST & Org Command Center | [dashboard.gitlytics.dev](https://dashboard.gitlytics.dev) |
